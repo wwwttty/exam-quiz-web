@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2563eb">
+<title>期末刷题 · 通用刷题工具</title>
+<meta name="description" content="纯静态通用期末刷题工具：刷题/背题/错题本/模拟考场，支持导入自己的题库 JSON，进度保存在浏览器本地。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo">📝</div>
+      <div>
+        <div class="brand-title">期末刷题<span class="hide-xs"> · 通用刷题工具</span></div>
+        <div class="brand-sub" id="brandSub">加载题库中…</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnBanks" title="切换 / 导入题库">📚 <span class="hide-xs">题库</span></button>
+      <button class="icon-btn btn-wrong-top" id="btnTopWrongDrill" title="一键专项刷错题">📕 刷错题 <span class="mini-badge" id="topWrongCnt">0</span></button>
+      <button class="icon-btn" id="btnExam" title="随机组卷模拟测试">📝 <span class="hide-xs">模拟考</span></button>
+      <button class="icon-btn" id="btnStats" title="学习统计与备份">📊 <span class="hide-xs">统计</span></button>
+      <button class="icon-btn" id="btnTheme" title="切换深浅色主题">🌙</button>
+    </div>
+  </div>
+</header>
+
+<section class="subbar">
+  <div class="subbar-inner">
+    <div class="tabs-scroll" id="sectionTabs"></div>
+    <div class="controls-row">
+      <div class="controls-left">
+        <div class="mode-group" id="modeGroup">
+          <button class="mode-btn active" data-mode="practice">刷题模式</button>
+          <button class="mode-btn" data-mode="wrong_drill">📕 刷错题</button>
+          <button class="mode-btn" data-mode="recite">背题模式</button>
+        </div>
+        <button class="auto-next-pill active" id="btnAutoNext" title="开启后，选择题答对将自动跳到下一题">⚡ 答对自动下题：开</button>
+      </div>
+      <button class="mobile-bar-toggle" id="btnToggleFilters">🔍 筛选 / 搜索 ▾</button>
+      <div class="collapsible-filters" id="collapsibleFilters">
+        <div class="filter-chips" id="filterChips">
+          <button class="chip active" data-filter="all">全部</button>
+          <button class="chip" data-filter="core" title="只刷标记为核心必考的题目">⭐ 核心必考</button>
+          <button class="chip" data-filter="unanswered">未做</button>
+          <button class="chip" data-filter="wrong">错题本 <span id="wrongCntBadge">0</span></button>
+          <button class="chip" data-filter="star">收藏 <span id="starCntBadge">0</span></button>
+          <button class="chip" id="btnShuffle" title="打乱当前题目顺序">🔀 乱序</button>
+        </div>
+        <div class="search-wrap">
+          <input type="search" class="search-input" id="searchInput" placeholder="搜索题目关键词...">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="layout">
+  <div>
+    <div class="exam-banner" id="examBanner" style="display:none;">
+      <div>
+        <strong>🎯 模拟考场进行中</strong>
+        <span id="examMeta" style="font-size:12px;margin-left:6px;"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="exam-timer" id="examTimer">45:00</span>
+        <button class="btn btn-primary btn-sm" id="btnSubmitExam">交卷评分</button>
+        <button class="btn btn-ghost btn-sm" id="btnExitExam">退出</button>
+      </div>
+    </div>
+
+    <div class="wrong-banner" id="wrongBanner" style="display:none;">
+      <div>
+        <strong style="color:var(--err);">📕 错题专项刷题中</strong>
+        <span id="wrongMeta" style="font-size:12px;margin-left:6px;color:var(--text-2);"></span>
+      </div>
+      <div class="wrong-banner-actions">
+        <button class="auto-next-pill active" id="btnAutoRemoveWrong" title="在刷错题模式答对时自动移出错题本">✓ 答对移出错题：开</button>
+        <button class="btn btn-ghost btn-sm" id="btnWrongShuffle">🔀 打乱重刷</button>
+        <button class="btn btn-ghost btn-sm" id="btnExitWrong">退出</button>
+      </div>
+    </div>
+
+    <div class="progress-strip" id="questionAnchor">
+      <span id="progressText" style="font-weight:700;white-space:nowrap;">0 / 0</span>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <span id="accText" style="color:var(--text-2);font-weight:600;white-space:nowrap;">正确率 --</span>
+      <button class="top-jump-btn" id="btnJumpTop" title="回到顶部题型与筛选">顶部筛选</button>
+    </div>
+
+    <div class="card" id="questionCard"></div>
+
+    <div class="desktop-nav">
+      <button class="btn btn-ghost" id="deskPrev">← 上一题</button>
+      <span class="kbd-hint">快捷键：←/→ 切题 · A-F / 1-6 选答案 · Enter 提交/下题 · F 收藏</span>
+      <button class="btn btn-primary" id="deskNext">下一题 →</button>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="side-card">
+      <div class="side-title">
+        <span>学习进度</span>
+        <span id="sideMastery" style="font-size:12px;color:var(--accent);"></span>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-val" id="stDone" style="color:var(--accent)">0</div><div class="stat-lbl">已做题数</div></div>
+        <div class="stat-box"><div class="stat-val" id="stOk" style="color:var(--ok)">0</div><div class="stat-lbl">答对/掌握</div></div>
+        <div class="stat-box" style="cursor:pointer;" id="sideWrongBox" title="点击立即开始专项刷错题"><div class="stat-val" id="stErr" style="color:var(--err)">0</div><div class="stat-lbl">错题待消灭</div></div>
+      </div>
+      <div class="side-title" style="margin-top:4px;">
+        <span id="sideGridTitle">答题卡</span>
+        <span style="font-size:11px;color:var(--text-3);font-weight:500;">蓝当前·绿对·红错·黄收藏</span>
+      </div>
+      <div class="num-grid" id="sideGrid"></div>
+    </div>
+  </aside>
+</main>
+
+<!-- Mobile bottom navigation -->
+<nav class="bottom-bar">
+  <button class="btn btn-ghost" id="mobPrev">← 上一题</button>
+  <button class="btn btn-ghost btn-sheet" id="mobSheet">📋 答题卡</button>
+  <button class="btn btn-ghost btn-sheet" id="mobStar">☆ 收藏</button>
+  <button class="btn btn-primary" id="mobNext">下一题 →</button>
+</nav>
+
+<!-- Answer Sheet Modal (Mobile) -->
+<div class="overlay" id="sheetOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 class="modal-title">答题卡（点击题号跳转）</h3>
+      <button class="icon-btn" id="closeSheet">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="num-grid" id="modalGrid" style="grid-template-columns:repeat(6,1fr);max-height:none;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Stats / Backup / Exam Modal -->
+<div class="overlay" id="infoOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 class="modal-title" id="infoModalTitle">学习统计</h3>
+      <button class="icon-btn" id="closeInfo">关闭</button>
+    </div>
+    <div class="modal-body" id="infoModalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+<div class="drop-overlay" id="dropOverlay">松开鼠标，导入题库 JSON</div>
+<input type="file" id="bankFileInput" accept=".json,application/json" style="display:none">
+<script src="banks/example.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
